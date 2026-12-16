@@ -75,6 +75,32 @@ Create Task → Trigger: Daily + *Repeat every 1 hour* / Indefinitely → Action
 
 ---
 
+## ให้รันตรงเวลาด้วย cron-job.org (แนะนำ)
+
+cron ของ GitHub ไม่ตรงเวลา (มักเลื่อนหรือข้ามหลายชั่วโมง) ให้ cron-job.org ช่วยสั่งรันแทน
+cron ของ GitHub ยังเปิดไว้เป็นตัวสำรอง ถ้ารันซ้ำในชั่วโมงเดียวกันก็ไม่นับ ⏱️ ซ้ำและไม่ส่งข้อความซ้ำ
+
+**1. สร้าง GitHub token** — https://github.com/settings/personal-access-tokens/new
+- Repository access: **Only select repositories** → `twitter-x-trends`
+- Permissions → Repository permissions → **Actions: Read and write**
+- กด Generate แล้วก็อป token เก็บไว้ (เห็นครั้งเดียว)
+
+**2. สร้าง job ใน cron-job.org** (สมัครฟรี) → Create cronjob
+
+| ช่อง | ค่า |
+|------|-----|
+| URL | `https://api.github.com/repos/sittyza-blip/twitter-x-trends/actions/workflows/trends.yml/dispatches` |
+| Schedule | Every hour (นาทีที่ 0) |
+| Advanced → Request method | `POST` |
+| Advanced → Headers | `Authorization: Bearer <token>` · `Accept: application/vnd.github+json` · `Content-Type: application/json` |
+| Advanced → Request body | `{"ref":"main"}` |
+
+ผลที่ถูกต้องคือ HTTP **204** (ดูได้จาก History ของ job)
+
+**3. (ไม่บังคับ) ทำซ้ำอีก 2 job** โดยเปลี่ยนแค่ชื่อไฟล์ใน URL:
+- `bot.yml` ตั้งทุก 5 นาที → `/now` ตอบเร็วขึ้น
+- `daily.yml` ตั้งทุกวัน 20:00 (เลือก timezone Asia/Bangkok) → สรุปรายวันตรงเวลา
+
 ## สั่งงานบอทจาก Telegram (พิมพ์คำสั่งเอง)
 
 นอกจากส่งอัตโนมัติทุกชั่วโมง ยังพิมพ์คำสั่งขอเทรนด์เดี๋ยวนั้นได้ด้วย:

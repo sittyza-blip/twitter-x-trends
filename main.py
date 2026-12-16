@@ -126,10 +126,15 @@ def update_history(results: dict, now: datetime) -> dict[str, dict[str, int]]:
     รีเซ็ตเมื่อขึ้นวันใหม่. คืน counts ของวันนี้ = {region: {ชื่อ: จำนวนชั่วโมง}}
     """
     today = now.strftime("%Y-%m-%d")
+    hour = now.strftime("%Y-%m-%d %H")
     hist = _read_json(HISTORY_PATH)
     if hist.get("date") != today:
         hist = {"date": today, "counts": {}}
     counts: dict = hist["counts"]
+    # นับได้ครั้งเดียวต่อชั่วโมง กันรันซ้ำ (cron ภายนอก + cron สำรองของ GitHub) แล้ว ⏱️ เพี้ยน
+    if hist.get("last_hour") == hour:
+        return counts
+    hist["last_hour"] = hour
     for region, res in results.items():
         if res["error"]:
             continue
